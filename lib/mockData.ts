@@ -10,21 +10,25 @@ export const mockReceipts = [
         merchant: "Amazon",
         item: "AirPods Pro",
         purchaseDate: "2026-01-15",
-        amount: 249,
-        currentPrice: 199
+        pricePaid: 249,
+        currentPrice: 199,
+        status: "Price dropped $50"
     },
     {
         merchant: "Uber Eats",
-        orderDate: "2026-02-05",
-        promisedTime: "8:00 PM",
-        deliveredTime: "8:47 PM",
-        amount: 38.42
+        orderNumber: "ORD-847392",
+        orderDate: "2026-02-05 7:30 PM",
+        promisedDelivery: "8:00 PM",
+        actualDelivery: "8:47 PM",
+        amount: 38.42,
+        status: "47 minutes late"
     },
     {
-        merchant: "Best Buy",
-        item: "iPhone Case",
-        purchaseDate: "2026-01-20",
-        amount: 45,
-        currentPrice: 45
+        merchant: "Target",
+        item: "Headphones",
+        purchaseDate: "2026-01-28",
+        pricePaid: 89.99,
+        currentPrice: 69.99,
+        status: "Price dropped $20"
     }
 ];

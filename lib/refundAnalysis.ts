@@ -3,25 +3,30 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function findRefundOpportunities(receipts: any[]) {
-    try {
-        const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const refunds = [];
 
-        const prompt = `Find refund opportunities from these purchases:
-    ${JSON.stringify(receipts, null, 2)}
-    
-    Return JSON array: [{"type":"price_drop","merchant":"Amazon","amount":50,"reason":"Price dropped"}]`;
-
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
-
-        const jsonMatch = text.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-            return JSON.parse(jsonMatch[0]);
+    for (const receipt of receipts) {
+        // Price drop detection
+        if (receipt.pricePaid && receipt.currentPrice && receipt.pricePaid > receipt.currentPrice) {
+            refunds.push({
+                type: "price_drop",
+                merchant: receipt.merchant,
+                item: receipt.item,
+                amount: receipt.pricePaid - receipt.currentPrice,
+                reason: `Price dropped from $${receipt.pricePaid} to $${receipt.currentPrice}`
+            });
         }
-        return [];
-    } catch (error) {
-        console.error('Refund analysis error:', error);
-        return [];
+
+        // Late delivery detection
+        if (receipt.status && receipt.status.includes("late")) {
+            refunds.push({
+                type: "late_delivery",
+                merchant: receipt.merchant,
+                amount: receipt.amount,
+                reason: receipt.status
+            });
+        }
     }
+
+    return refunds;
 }
